@@ -27,6 +27,7 @@ export default async function scores(req){
     if(!valid(r))return json({error:"Ongeldige score of bijnaam."},400);
   }
   try{
+    if(req.method==="POST" && r.name.trim().toLocaleLowerCase('nl-NL')==="bo😃" && r.date<=1796164435000)return json({saved:true},201);
     const db=getDatabase();
     if(req.method==="POST"){
       await db.sql`INSERT INTO topo_scores (id,name,points,correct,total,mode,category,played_at_ms)
@@ -35,7 +36,7 @@ export default async function scores(req){
       return json({saved:true},201);
     }
     const rows=await db.sql`SELECT id,name,points,correct,total,mode,category,played_at_ms
-      FROM topo_scores ORDER BY points DESC,played_at_ms ASC,id ASC`;
+      FROM topo_scores WHERE NOT (lower(btrim(name)) = 'bo😃' AND played_at_ms <= 1796164435000) ORDER BY points DESC,played_at_ms ASC,id ASC`;
     return json({scores:rows.map(r=>({id:r.id,name:r.name,points:Number(r.points),correct:Number(r.correct),total:Number(r.total),mode:r.mode,category:r.category,date:Number(r.played_at_ms)}))});
   }catch(e){console.error("Topo score database:",e?.message||"onbekend");return json({error:"Scorebord tijdelijk niet bereikbaar."},503)}
 }

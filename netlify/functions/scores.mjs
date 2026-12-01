@@ -35,7 +35,7 @@ export default async function scores(req){
       return json({saved:true},201);
     }
     const rows=await db.sql`SELECT id,name,points,correct,total,mode,category,played_at_ms
-      FROM topo_scores ORDER BY points DESC,played_at_ms ASC,id ASC LIMIT 20`;
+      FROM topo_scores ORDER BY points DESC,played_at_ms ASC,id ASC`;
     return json({scores:rows.map(r=>({id:r.id,name:r.name,points:Number(r.points),correct:Number(r.correct),total:Number(r.total),mode:r.mode,category:r.category,date:Number(r.played_at_ms)}))});
   }catch(e){console.error("Topo score database:",e?.message||"onbekend");return json({error:"Scorebord tijdelijk niet bereikbaar."},503)}
 }
